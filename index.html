@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TITAN Books | نظام محاسبة وإدارة أعمال (نسخة تجريبية)</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0b1220">
+<style>
+:root{--bg:#0b1220;--card:#131c30;--line:#24304d;--tx:#e8edf7;--mut:#8b98b8;--gold:#f5b942;--ok:#3ecf8e;--bad:#ff6b6b;--blue:#5aa2ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:18px;margin:0;color:var(--gold)}
+header .co{margin-inline-start:auto;color:var(--mut);font-size:13px}
+.badge{background:#3a2a05;color:var(--gold);border:1px solid #6b4d0c;border-radius:20px;font-size:11px;padding:2px 8px}
+.layout{display:flex;min-height:calc(100vh - 54px)}
+nav{width:190px;border-inline-end:1px solid var(--line);padding:10px;flex-shrink:0}
+nav button{display:flex;gap:8px;align-items:center;width:100%;text-align:start;background:none;border:0;color:var(--mut);padding:10px 12px;border-radius:10px;font:inherit;cursor:pointer;margin-bottom:2px}
+nav button.on,nav button:hover{background:var(--card);color:var(--tx)}
+nav button.on{border-inline-start:3px solid var(--gold)}
+main{flex:1;padding:16px;max-width:1100px;min-width:0}
+h2{margin:0 0 14px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi .l{color:var(--mut);font-size:13px}.kpi .v{font-size:22px;font-weight:700;margin-top:4px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.gold{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12px}
+.tw{overflow-x:auto}
+.btn{background:var(--gold);color:#1a1200;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:var(--card);color:var(--tx);border:1px solid var(--line);font-weight:500;padding:6px 10px;font-size:13px}
+.btn.d{background:none;color:var(--bad);border:1px solid #5a2a2a;padding:6px 10px;font-size:13px;font-weight:500}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+input,select,textarea{background:#0d1526;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px;font:inherit;width:100%}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.tag{padding:2px 8px;border-radius:20px;font-size:12px}
+.t-paid{background:#0f3a28;color:var(--ok)}.t-unpaid{background:#3d1b1b;color:var(--bad)}.t-part{background:#3a2f0c;color:var(--gold)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:20}
+.modal.on{display:flex}.modal .box{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:720px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
+.chart .b{width:100%;max-width:26px;display:flex;gap:2px;align-items:flex-end;height:120px}
+.chart .b i{flex:1;border-radius:4px 4px 0 0;display:block}
+.disc{font-size:12px;color:var(--mut);border:1px dashed var(--line);padding:10px;border-radius:10px;margin-top:16px;line-height:1.7}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.inv-print{background:#fff;color:#111;padding:22px;border-radius:10px}
+.inv-print table th,.inv-print table td{border-color:#ddd;color:#111}
+@media(max-width:720px){.layout{flex-direction:column}nav{width:100%;display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:6px;position:sticky;top:54px;background:var(--bg);z-index:4}nav button{width:auto;white-space:nowrap}main{padding:12px}}
+@media print{body *{visibility:hidden}.inv-print,.inv-print *{visibility:visible}.inv-print{position:absolute;inset:0}}
+</style>
+</head>
+<body>
+<header><span style="font-size:22px">📒</span><h1>TITAN Books</h1><span class="badge">نسخة تجريبية v0.1</span><span class="co" id="coName"></span></header>
+<div class="layout">
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const KEY='titanbooks.v1';
+const MODS=[['dash','📊','لوحة التحكم'],['clients','👥','العملاء'],['invoices','🧾','الفواتير'],['expenses','💸','المصروفات'],['stock','📦','المخزون'],['reports','📈','التقارير'],['settings','⚙️','الإعدادات']];
+let S=load();let view='dash';
+function def(){return{company:{name:'شركتي',tax:'',phone:'',addr:'',vat:14,type:'عام'},clients:[],invoices:[],expenses:[],items:[],seq:1,cseq:1}}
+function load(){try{return Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return def()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const EGP=n=>(Math.round((+n||0)*100)/100).toLocaleString('ar-EG',{minimumFractionDigits:0,maximumFractionDigits:2})+' ج.م';
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mon=d=>d.slice(0,7);
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const monLabel=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+function invTotals(i){const sub=i.lines.reduce((a,l)=>a+l.qty*l.price,0);const disc=+i.discount||0;const base=Math.max(sub-disc,0);const vat=base*(+i.vat||0)/100;const total=base+vat;const paid=(i.payments||[]).reduce((a,p)=>a+ +p.amt,0);return{sub,disc,vat,total,paid,due:total-paid}}
+function status(i){const t=invTotals(i);if(t.due<=0.009)return['paid','مدفوعة'];if(t.paid>0)return['part','مدفوعة جزئياً'];return['unpaid','غير مدفوعة']}
+function tag(i){const[k,l]=status(i);return`<span class="tag t-${k}">${l}</span>`}
+function clientName(id){const c=S.clients.find(c=>c.id===id);return c?c.name:'عميل نقدي'}
+function nav(){$('#nav').innerHTML=MODS.map(m=>`<button class="${view===m[0]?'on':''}" onclick="go('${m[0]}')">${m[1]} ${m[2]}</button>`).join('');$('#coName').textContent=S.company.name}
+function go(v){view=v;render()}
+function render(){nav();$('#main').innerHTML=({dash,clients,invoices,expenses,stock,reports,settings})[view]()+`<div class="disc">⚠️ نسخة تجريبية. البيانات محفوظة على جهازك فقط (المتصفح) ولا تُرفع لأي سيرفر، فاعمل نسخة احتياطية من الإعدادات بشكل دوري. النظام أداة تنظيم داخلية وليس بديلاً عن محاسب قانوني أو الإقرارات الضريبية أو الفاتورة الإلكترونية الرسمية لمصلحة الضرائب.</div>`;window.scrollTo(0,0)}
+function kpi(l,v,c=''){return`<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`}
+function dash(){const m=mon(today());const inv=S.invoices.filter(i=>mon(i.date)===m);const sales=inv.reduce((a,i)=>a+invTotals(i).total,0);const exp=S.expenses.filter(e=>mon(e.date)===m).reduce((a,e)=>a+ +e.amt,0);const due=S.invoices.reduce((a,i)=>a+invTotals(i).due,0);const low=S.items.filter(x=>+x.qty<=+x.min);const stockVal=S.items.reduce((a,x)=>a+x.qty*x.cost,0);
+const recent=[...S.invoices].sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no).slice(0,5);
+return`<h2>لوحة التحكم، ${monLabel(m)}</h2><div class="grid">${kpi('مبيعات الشهر',EGP(sales),'gold')}${kpi('مصروفات الشهر',EGP(exp),'bad')}${kpi('صافي الشهر',EGP(sales-exp),sales-exp>=0?'ok':'bad')}${kpi('مستحق عند العملاء',EGP(due),due>0?'bad':'ok')}${kpi('قيمة المخزون (بالتكلفة)',EGP(stockVal))}${kpi('أصناف قاربت على النفاد',low.length,low.length?'bad':'ok')}</div>
+<div class="bar"><button class="btn" onclick="invForm()">+ فاتورة جديدة</button><button class="btn s" onclick="expForm()">+ مصروف</button><button class="btn s" onclick="cliForm()">+ عميل</button><button class="btn s" onclick="demo()">تحميل بيانات تجريبية</button></div>
+<div class="card"><b>آخر الفواتير</b><div class="tw">${recent.length?`<table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th></tr>${recent.map(i=>`<tr><td>#${i.no}</td><td>${esc(clientName(i.client))}</td><td>${i.date}</td><td>${EGP(invTotals(i).total)}</td><td>${tag(i)}</td></tr>`).join('')}</table>`:'<div class="empty">لا توجد فواتير بعد. ابدأ بإضافة عميل ثم فاتورة.</div>'}</div></div>
+${low.length?`<div class="card" style="margin-top:12px"><b class="bad">تنبيه مخزون</b><br>${low.map(x=>esc(x.name)+` (${x.qty} ${esc(x.unit)})`).join('، ')}</div>`:''}`}
+/* clients */
+function clients(){const rows=S.clients.map(c=>{const inv=S.invoices.filter(i=>i.client===c.id);const due=inv.reduce((a,i)=>a+invTotals(i).due,0);const tot=inv.reduce((a,i)=>a+invTotals(i).total,0);return`<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${inv.length}</td><td>${EGP(tot)}</td><td class="${due>0?'bad':'ok'}">${EGP(due)}</td><td><button class="btn s" onclick="cliForm('${c.id}')">تعديل</button> <button class="btn d" onclick="del('clients','${c.id}')">حذف</button></td></tr>`}).join('');
+return`<h2>العملاء</h2><div class="bar"><button class="btn" onclick="cliForm()">+ عميل جديد</button></div><div class="card tw">${rows?`<table><tr><th>الاسم</th><th>الموبايل</th><th>فواتير</th><th>إجمالي المبيعات</th><th>المتبقي</th><th></th></tr>${rows}</table>`:'<div class="empty">لا يوجد عملاء</div>'}</div>`}
+function cliForm(id){const c=S.clients.find(x=>x.id===id)||{name:'',phone:'',addr:'',tax:'',note:''};modal(`<h2>${id?'تعديل عميل':'عميل جديد'}</h2><div class="f"><div><label>الاسم *</label><input id="c_n" value="${esc(c.name)}"></div><div><label>الموبايل</label><input id="c_p" value="${esc(c.phone)}" inputmode="tel"></div><div><label>العنوان</label><input id="c_a" value="${esc(c.addr)}"></div><div><label>الرقم الضريبي</label><input id="c_t" value="${esc(c.tax)}"></div></div><div class="bar"><button class="btn" onclick="cliSave('${id||''}')">حفظ</button><button class="btn s" onclick="closeM()">إلغاء</button></div>`)}
+function cliSave(id){const n=$('#c_n').value.trim();if(!n)return alert('اكتب اسم العميل');const o={name:n,phone:$('#c_p').value,addr:$('#c_a').value,tax:$('#c_t').value};if(id)Object.assign(S.clients.find(x=>x.id===id),o);else S.clients.push({id:uid(),...o});save();closeM();render()}
+/* invoices */
+function invoices(){const rows=[...S.invoices].sort((a,b)=>b.no-a.no).map(i=>{const t=invTotals(i);return`<tr><td>#${i.no}</td><td>${esc(clientName(i.client))}</td><td>${i.date}</td><td>${EGP(t.total)}</td><td>${EGP(t.due)}</td><td>${tag(i)}</td><td><button class="btn s" onclick="invView('${i.id}')">عرض/طباعة</button> <button class="btn s" onclick="payForm('${i.id}')">دفعة</button> <button class="btn d" onclick="del('invoices','${i.id}')">حذف</button></td></tr>`}).join('');
+return`<h2>الفواتير</h2><div class="bar"><button class="btn" onclick="invForm()">+ فاتورة جديدة</button></div><div class="card tw">${rows?`<table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>المتبقي</th><th>الحالة</th><th></th></tr>${rows}</table>`:'<div class="empty">لا توجد فواتير</div>'}</div>`}
+let draft=null;
+function invForm(){draft={client:'',date:today(),vat:S.company.vat,discount:0,lines:[{name:'',qty:1,price:0,item:''}],paid:0,note:''};invDraft()}
+function invDraft(){const d=draft;const t=invTotals(d);modal(`<h2>فاتورة جديدة #${S.seq}</h2><div class="f"><div><label>العميل</label><select id="i_c" onchange="draft.client=this.value"><option value="">عميل نقدي</option>${S.clients.map(c=>`<option value="${c.id}" ${d.client===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div><label>التاريخ</label><input type="date" id="i_d" value="${d.date}" onchange="draft.date=this.value"></div><div><label>ضريبة القيمة المضافة %</label><input type="number" value="${d.vat}" onchange="draft.vat=+this.value;invDraft()"></div><div><label>خصم (ج.م)</label><input type="number" value="${d.discount}" onchange="draft.discount=+this.value;invDraft()"></div></div>
+<div class="tw"><table><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr>${d.lines.map((l,k)=>`<tr><td style="min-width:170px"><input list="itl" value="${esc(l.name)}" onchange="pickItem(${k},this.value)"></td><td style="width:80px"><input type="number" value="${l.qty}" min="0" onchange="draft.lines[${k}].qty=+this.value;invDraft()"></td><td style="width:110px"><input type="number" value="${l.price}" min="0" onchange="draft.lines[${k}].price=+this.value;invDraft()"></td><td>${EGP(l.qty*l.price)}</td><td><button class="btn d" onclick="draft.lines.splice(${k},1);if(!draft.lines.length)draft.lines.push({name:'',qty:1,price:0,item:''});invDraft()">×</button></td></tr>`).join('')}</table></div><datalist id="itl">${S.items.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
+<div class="bar" style="margin-top:8px"><button class="btn s" onclick="draft.lines.push({name:'',qty:1,price:0,item:''});invDraft()">+ بند</button></div>
+<div class="card">المجموع: ${EGP(t.sub)} | خصم: ${EGP(t.disc)} | ضريبة: ${EGP(t.vat)}<div class="v gold" style="font-size:20px;font-weight:700;margin-top:6px">الإجمالي: ${EGP(t.total)}</div></div>
+<div class="f" style="margin-top:12px"><div><label>مدفوع الآن (ج.م)</label><input type="number" value="${d.paid}" onchange="draft.paid=+this.value"></div><div><label>ملاحظات</label><input value="${esc(d.note)}" onchange="draft.note=this.value"></div></div>
+<div class="bar"><button class="btn" onclick="invSave()">حفظ الفاتورة</button><button class="btn s" onclick="closeM()">إلغاء</button></div>`)}
+function pickItem(k,v){const x=S.items.find(i=>i.name===v);const l=draft.lines[k];l.name=v;if(x){l.price=x.price;l.item=x.id}else l.item='';invDraft()}
+function invSave(){const d=draft;d.lines=d.lines.filter(l=>l.name.trim()&&l.qty>0);if(!d.lines.length)return alert('أضف بند واحد على الأقل');
+for(const l of d.lines){if(l.item){const x=S.items.find(i=>i.id===l.item);if(x&&x.qty<l.qty&&!confirm(`الكمية المتاحة من "${x.name}" هي ${x.qty} فقط. تكمل؟`))return}}
+const inv={id:uid(),no:S.seq++,client:d.client,date:d.date,vat:d.vat,discount:d.discount,lines:d.lines,note:d.note,payments:d.paid>0?[{date:d.date,amt:d.paid}]:[]};
+d.lines.forEach(l=>{if(l.item){const x=S.items.find(i=>i.id===l.item);if(x)x.qty-=l.qty}});
+S.invoices.push(inv);save();closeM();view='invoices';render()}
+function payForm(id){const i=S.invoices.find(x=>x.id===id);const t=invTotals(i);modal(`<h2>تسجيل دفعة، فاتورة #${i.no}</h2><p>المتبقي: <b class="bad">${EGP(t.due)}</b></p><div class="f"><div><label>المبلغ</label><input type="number" id="p_a" value="${Math.max(t.due,0)}"></div><div><label>التاريخ</label><input type="date" id="p_d" value="${today()}"></div></div><div class="bar"><button class="btn" onclick="paySave('${id}')">حفظ</button><button class="btn s" onclick="closeM()">إلغاء</button></div>`)}
+function paySave(id){const a=+$('#p_a').value;if(!(a>0))return alert('اكتب مبلغ صحيح');S.invoices.find(x=>x.id===id).payments.push({date:$('#p_d').value,amt:a});save();closeM();render()}
+function invView(id){const i=S.invoices.find(x=>x.id===id);const t=invTotals(i);const c=S.clients.find(x=>x.id===i.client)||{name:'عميل نقدي'};const co=S.company;modal(`<div class="inv-print"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0">${esc(co.name)}</h2><div>${esc(co.addr)} ${esc(co.phone)}</div>${co.tax?`<div>الرقم الضريبي: ${esc(co.tax)}</div>`:''}</div><div style="text-align:end"><h2 style="margin:0">فاتورة #${i.no}</h2><div>${i.date}</div></div></div><hr><div>العميل: <b>${esc(c.name)}</b> ${esc(c.phone||'')}</div><br><table><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>${i.lines.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.qty}</td><td>${EGP(l.price)}</td><td>${EGP(l.qty*l.price)}</td></tr>`).join('')}</table><br><div>المجموع: ${EGP(t.sub)}${t.disc?` | خصم: ${EGP(t.disc)}`:''} | ضريبة ${i.vat}%: ${EGP(t.vat)}</div><h3 style="margin:6px 0">الإجمالي: ${EGP(t.total)}</h3><div>المدفوع: ${EGP(t.paid)} | المتبقي: <b>${EGP(t.due)}</b></div>${i.note?`<p>${esc(i.note)}</p>`:''}<p style="color:#777;font-size:12px">فاتورة داخلية، ليست فاتورة إلكترونية معتمدة من مصلحة الضرائب.</p></div><div class="bar" style="margin-top:12px"><button class="btn" onclick="window.print()">طباعة / PDF</button><button class="btn s" onclick="closeM()">إغلاق</button></div>`)}
+/* expenses */
+const ECAT=['إيجار','مرتبات','مشتريات بضاعة','كهرباء ومياه','تسويق','مواصلات','صيانة','أخرى'];
+function expenses(){const list=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date));const tot=list.reduce((a,e)=>a+ +e.amt,0);
+return`<h2>المصروفات</h2><div class="bar"><button class="btn" onclick="expForm()">+ مصروف جديد</button><span class="bad">الإجمالي: ${EGP(tot)}</span></div><div class="card tw">${list.length?`<table><tr><th>التاريخ</th><th>البند</th><th>التصنيف</th><th>المبلغ</th><th></th></tr>${list.map(e=>`<tr><td>${e.date}</td><td>${esc(e.name)}</td><td>${esc(e.cat)}</td><td>${EGP(e.amt)}</td><td><button class="btn d" onclick="del('expenses','${e.id}')">حذف</button></td></tr>`).join('')}</table>`:'<div class="empty">لا توجد مصروفات</div>'}</div>`}
+function expForm(){modal(`<h2>مصروف جديد</h2><div class="f"><div><label>البند *</label><input id="e_n"></div><div><label>المبلغ (ج.م) *</label><input type="number" id="e_a"></div><div><label>التصنيف</label><select id="e_c">${ECAT.map(c=>`<option>${c}</option>`).join('')}</select></div><div><label>التاريخ</label><input type="date" id="e_d" value="${today()}"></div></div><div class="bar"><button class="btn" onclick="expSave()">حفظ</button><button class="btn s" onclick="closeM()">إلغاء</button></div>`)}
+function expSave(){const n=$('#e_n').value.trim(),a=+$('#e_a').value;if(!n||!(a>0))return alert('اكتب البند والمبلغ');S.expenses.push({id:uid(),name:n,amt:a,cat:$('#e_c').value,date:$('#e_d').value});save();closeM();view='expenses';render()}
+/* stock */
+function stock(){const v=S.items.reduce((a,x)=>a+x.qty*x.cost,0);
+return`<h2>المخزون</h2><div class="bar"><button class="btn" onclick="itemForm()">+ صنف جديد</button><span>قيمة المخزون: <b class="gold">${EGP(v)}</b></span></div><div class="card tw">${S.items.length?`<table><tr><th>الصنف</th><th>الكمية</th><th>حد التنبيه</th><th>التكلفة</th><th>سعر البيع</th><th>هامش</th><th></th></tr>${S.items.map(x=>`<tr><td>${esc(x.name)}</td><td class="${x.qty<=x.min?'bad':''}">${x.qty} ${esc(x.unit)}</td><td>${x.min}</td><td>${EGP(x.cost)}</td><td>${EGP(x.price)}</td><td>${x.price?Math.round((x.price-x.cost)/x.price*100):0}%</td><td><button class="btn s" onclick="restock('${x.id}')">توريد +</button> <button class="btn s" onclick="itemForm('${x.id}')">تعديل</button> <button class="btn d" onclick="del('items','${x.id}')">حذف</button></td></tr>`).join('')}</table>`:'<div class="empty">لا توجد أصناف. الفواتير تخصم من المخزون تلقائياً عند اختيار صنف.</div>'}</div>`}
+function itemForm(id){const x=S.items.find(i=>i.id===id)||{name:'',qty:0,min:5,cost:0,price:0,unit:'قطعة'};modal(`<h2>${id?'تعديل صنف':'صنف جديد'}</h2><div class="f"><div><label>الاسم *</label><input id="x_n" value="${esc(x.name)}"></div><div><label>الوحدة</label><input id="x_u" value="${esc(x.unit)}"></div><div><label>الكمية</label><input type="number" id="x_q" value="${x.qty}"></div><div><label>حد التنبيه</label><input type="number" id="x_m" value="${x.min}"></div><div><label>سعر التكلفة</label><input type="number" id="x_c" value="${x.cost}"></div><div><label>سعر البيع</label><input type="number" id="x_p" value="${x.price}"></div></div><div class="bar"><button class="btn" onclick="itemSave('${id||''}')">حفظ</button><button class="btn s" onclick="closeM()">إلغاء</button></div>`)}
+function itemSave(id){const n=$('#x_n').value.trim();if(!n)return alert('اكتب اسم الصنف');const o={name:n,unit:$('#x_u').value||'قطعة',qty:+$('#x_q').value,min:+$('#x_m').value,cost:+$('#x_c').value,price:+$('#x_p').value};if(id)Object.assign(S.items.find(i=>i.id===id),o);else S.items.push({id:uid(),...o});save();closeM();render()}
+function restock(id){const q=+prompt('كمية التوريد؟','10');if(q>0){S.items.find(i=>i.id===id).qty+=q;save();render()}}
+/* reports */
+function monthsData(){const m={};const g=k=>m[k]||(m[k]={sales:0,vat:0,exp:0,paid:0});S.invoices.forEach(i=>{const t=invTotals(i);const r=g(mon(i.date));r.sales+=t.total;r.vat+=t.vat;r.paid+=t.paid});S.expenses.forEach(e=>g(mon(e.date)).exp+=+e.amt);return Object.keys(m).sort().map(k=>({k,...m[k]}))}
+function reports(){const d=monthsData();const mx=Math.max(1,...d.flatMap(r=>[r.sales,r.exp]));const cats={};S.expenses.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+ +e.amt);
+const topc=S.clients.map(c=>({n:c.name,v:S.invoices.filter(i=>i.client===c.id).reduce((a,i)=>a+invTotals(i).total,0)})).sort((a,b)=>b.v-a.v).slice(0,5).filter(x=>x.v>0);
+const unpaid=S.invoices.filter(i=>invTotals(i).due>0.009);
+return`<h2>التقارير الشهرية</h2><div class="bar"><button class="btn s" onclick="csv()">تصدير CSV</button><button class="btn s" onclick="window.print()">طباعة</button></div>
+<div class="card">${d.length?`<div class="chart">${d.map(r=>`<div class="c"><div class="b"><i style="height:${r.sales/mx*100}%;background:var(--gold)"></i><i style="height:${r.exp/mx*100}%;background:var(--bad)"></i></div>${r.k.slice(5)}</div>`).join('')}</div><div style="font-size:12px;color:var(--mut)"><span class="gold">■</span> مبيعات <span class="bad">■</span> مصروفات</div>`:'<div class="empty">لا توجد بيانات</div>'}</div>
+<div class="card tw" style="margin-top:12px">${d.length?`<table><tr><th>الشهر</th><th>المبيعات</th><th>ضريبة محصلة (تقديري)</th><th>المصروفات</th><th>صافي</th><th>المحصل</th></tr>${d.map(r=>`<tr><td>${monLabel(r.k)}</td><td>${EGP(r.sales)}</td><td>${EGP(r.vat)}</td><td>${EGP(r.exp)}</td><td class="${r.sales-r.exp>=0?'ok':'bad'}">${EGP(r.sales-r.exp)}</td><td>${EGP(r.paid)}</td></tr>`).join('')}</table>`:''}</div>
+<div class="grid" style="margin-top:12px"><div class="card"><b>المصروفات حسب التصنيف</b>${Object.entries(cats).map(([k,v])=>`<div>${esc(k)}: ${EGP(v)}</div>`).join('')||'<div class="empty">-</div>'}</div><div class="card"><b>أفضل العملاء</b>${topc.map(x=>`<div>${esc(x.n)}: ${EGP(x.v)}</div>`).join('')||'<div class="empty">-</div>'}</div><div class="card"><b>فواتير غير محصلة</b>${unpaid.map(i=>`<div>#${i.no} ${esc(clientName(i.client))}: <span class="bad">${EGP(invTotals(i).due)}</span></div>`).join('')||'<div class="empty">-</div>'}</div></div>`}
+function csv(){const rows=[['الشهر','المبيعات','الضريبة','المصروفات','الصافي','المحصل'],...monthsData().map(r=>[r.k,r.sales,r.vat,r.exp,r.sales-r.exp,r.paid])];dl('titan-books-report.csv','\ufeff'+rows.map(r=>r.join(',')).join('\n'),'text/csv')}
+/* settings */
+function settings(){const c=S.company;return`<h2>الإعدادات</h2><div class="card"><div class="f"><div><label>اسم الشركة</label><input id="s_n" value="${esc(c.name)}"></div><div><label>نوع النشاط</label><select id="s_t">${['عام','محل / تجزئة','عيادة','ورشة','شركة خدمات','مطعم / كافيه','مقاولات'].map(t=>`<option ${c.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div><label>الرقم الضريبي</label><input id="s_x" value="${esc(c.tax)}"></div><div><label>الموبايل</label><input id="s_p" value="${esc(c.phone)}"></div><div><label>العنوان</label><input id="s_a" value="${esc(c.addr)}"></div><div><label>ضريبة القيمة المضافة الافتراضية %</label><input type="number" id="s_v" value="${c.vat}"></div></div><button class="btn" onclick="setSave()">حفظ الإعدادات</button></div>
+<div class="card" style="margin-top:12px"><b>نسخة احتياطية</b><p style="color:var(--mut)">البيانات على جهازك فقط. صدّر ملف وخزنه في مكان آمن.</p><div class="bar"><button class="btn s" onclick="dl('titan-books-backup-'+today()+'.json',JSON.stringify(S),'application/json')">تصدير نسخة</button><label class="btn s" style="margin:0">استيراد نسخة<input type="file" accept=".json" hidden onchange="imp(this.files[0])"></label><button class="btn d" onclick="if(confirm('مسح كل البيانات نهائياً؟')){localStorage.removeItem(KEY);S=def();render()}">مسح كل البيانات</button></div></div>
+<div class="card" style="margin-top:12px"><b>الوحدات القادمة</b><p style="color:var(--mut)">قيد التخطيط حسب النشاط: مواعيد العيادات، أوامر شغل الورش، نقاط بيع للمحلات، مرتبات، وربط سحابي بين الأجهزة.</p></div>`}
+function setSave(){S.company={...S.company,name:$('#s_n').value||'شركتي',type:$('#s_t').value,tax:$('#s_x').value,phone:$('#s_p').value,addr:$('#s_a').value,vat:+$('#s_v').value};save();render()}
+function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(def(),JSON.parse(r.result));save();render();alert('تم الاستيراد')}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
+function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()}
+function del(k,id){if(!confirm('تأكيد الحذف؟'))return;S[k]=S[k].filter(x=>x.id!==id);save();render()}
+function demo(){if(S.invoices.length&&!confirm('هيضيف بيانات تجريبية فوق بياناتك. تكمل؟'))return;const c1={id:uid(),name:'عيادة النور',phone:'01000000001',addr:'',tax:''},c2={id:uid(),name:'محل الأمل',phone:'01000000002',addr:'',tax:''},c3={id:uid(),name:'ورشة الفتح',phone:'01000000003',addr:'',tax:''};S.clients.push(c1,c2,c3);
+const it=[{id:uid(),name:'موقع تعريفي',unit:'خدمة',qty:99,min:0,cost:300,price:2500},{id:uid(),name:'صفحة حجز مواعيد',unit:'خدمة',qty:99,min:0,cost:200,price:1500},{id:uid(),name:'استضافة سنوية',unit:'سنة',qty:4,min:5,cost:100,price:600}];S.items.push(...it);
+const d=new Date();const ds=o=>{const x=new Date(d.getFullYear(),d.getMonth()-o,Math.min(d.getDate(),15));return x.toISOString().slice(0,10)};
+[[c1,0,[[it[0],1]],2500],[c2,0,[[it[1],2]],1000],[c3,1,[[it[0],1],[it[2],1]],0],[c1,2,[[it[1],1]],1710],[c2,1,[[it[0],2]],5700]].forEach(([c,o,ls,p])=>{S.invoices.push({id:uid(),no:S.seq++,client:c.id,date:ds(o),vat:14,discount:0,note:'',lines:ls.map(([x,q])=>({name:x.name,qty:q,price:x.price,item:x.id})),payments:p?[{date:ds(o),amt:p}]:[]})});
+[['إيجار',3000,'إيجار',0],['إعلانات فيسبوك',1200,'تسويق',0],['إنترنت وكهرباء',650,'كهرباء ومياه',0],['إيجار',3000,'إيجار',1],['مواصلات',400,'مواصلات',1],['إيجار',3000,'إيجار',2]].forEach(([n,a,cat,o])=>S.expenses.push({id:uid(),name:n,amt:a,cat,date:ds(o)}));save();render()}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on')}
+function closeM(){$('#modal').classList.remove('on')}
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeM()});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
