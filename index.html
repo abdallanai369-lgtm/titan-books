@@ -6,6 +6,7 @@
 <title>TITAN Books | نظام محاسبة وإدارة أعمال (نسخة تجريبية)</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#0b1220">
 <style>
 :root{--bg:#0b1220;--card:#131c30;--line:#24304d;--tx:#e8edf7;--mut:#8b98b8;--gold:#f5b942;--ok:#3ecf8e;--bad:#ff6b6b;--blue:#5aa2ff}
@@ -69,7 +70,12 @@ const MODS=[['dash','📊','لوحة التحكم'],['clients','👥','العم�
 let S=load();let view='dash';
 function def(){return{company:{name:'شركتي',tax:'',phone:'',addr:'',vat:14,type:'عام'},clients:[],invoices:[],expenses:[],items:[],sales:[],closes:[],seq:1,cseq:1,sseq:1}}
 function load(){try{return Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return def()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function warn(t){let b=document.getElementById('warnbar');if(!b){b=document.createElement('div');b.id='warnbar';b.setAttribute('role','alert');b.style.cssText='position:fixed;bottom:12px;inset-inline:12px;background:#3b1212;color:#ffd6d6;border:1px solid #ff6b6b;border-radius:12px;padding:10px 14px;z-index:99;font-size:14px';document.body.appendChild(b)}b.textContent=t;clearTimeout(b._t);b._t=setTimeout(()=>b.remove(),7000)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){warn('تعذر حفظ البيانات (مساحة المتصفح ممتلئة أو التخزين ممنوع). نزّل نسخة احتياطية من الإعدادات الآن.')}}
+addEventListener('error',e=>warn('حصلت مشكلة غير متوقعة. بياناتك المحفوظة سليمة. لو المشكلة اتكررت، نزّل نسخة احتياطية وحدّث الصفحة.'));
+addEventListener('unhandledrejection',()=>warn('حصلت مشكلة غير متوقعة. بياناتك المحفوظة سليمة.'));
+function backupDays(){try{const t=+localStorage.getItem('titanbooks.lastBackup')||0;return t?Math.floor((Date.now()-t)/864e5):null}catch(e){return null}}
+function backupNote(){if(!(S.invoices.length||S.sales.length||S.clients.length||S.items.length))return'';const d=backupDays();if(d!==null&&d<7)return'';return`<div class="card" style="border-color:#6b4d0c;background:#241b07"><b>خد نسخة احتياطية</b><div class="empty" style="padding:6px 0 0">${d===null?'لسه ماخدتش نسخة احتياطية.':'آخر نسخة من '+d+' يوم.'} بياناتك محفوظة على الجهاز ده بس، ولو المتصفح اتمسح هتضيع. روح الإعدادات ونزّل النسخة.</div></div>`}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const EGP=n=>(Math.round((+n||0)*100)/100).toLocaleString('ar-EG',{minimumFractionDigits:0,maximumFractionDigits:2})+' ج.م';
 const today=()=>new Date().toISOString().slice(0,10);
@@ -87,7 +93,7 @@ function render(){nav();$('#main').innerHTML=({dash,clients,invoices,pos,daily,e
 function kpi(l,v,c=''){return`<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`}
 function dash(){const m=mon(today());const inv=S.invoices.filter(i=>mon(i.date)===m);const sales=inv.reduce((a,i)=>a+invTotals(i).total,0)+S.sales.filter(x=>!x.void&&mon(x.date)===m).reduce((a,x)=>a+x.total,0);const exp=S.expenses.filter(e=>mon(e.date)===m).reduce((a,e)=>a+ +e.amt,0);const due=S.invoices.reduce((a,i)=>a+invTotals(i).due,0);const low=S.items.filter(x=>+x.qty<=+x.min);const stockVal=S.items.reduce((a,x)=>a+x.qty*x.cost,0);
 const recent=[...S.invoices].sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no).slice(0,5);
-return`<h2>لوحة التحكم، ${monLabel(m)}</h2><div class="grid">${kpi('مبيعات الشهر',EGP(sales),'gold')}${kpi('مصروفات الشهر',EGP(exp),'bad')}${kpi('صافي الشهر',EGP(sales-exp),sales-exp>=0?'ok':'bad')}${kpi('مستحق عند العملاء',EGP(due),due>0?'bad':'ok')}${kpi('قيمة المخزون (بالتكلفة)',EGP(stockVal))}${kpi('أصناف قاربت على النفاد',low.length,low.length?'bad':'ok')}</div>
+return`<h2>لوحة التحكم، ${monLabel(m)}</h2>${backupNote()}<div class="grid">${kpi('مبيعات الشهر',EGP(sales),'gold')}${kpi('مصروفات الشهر',EGP(exp),'bad')}${kpi('صافي الشهر',EGP(sales-exp),sales-exp>=0?'ok':'bad')}${kpi('مستحق عند العملاء',EGP(due),due>0?'bad':'ok')}${kpi('قيمة المخزون (بالتكلفة)',EGP(stockVal))}${kpi('أصناف قاربت على النفاد',low.length,low.length?'bad':'ok')}</div>
 <div class="bar"><button class="btn" onclick="invForm()">+ فاتورة جديدة</button><button class="btn s" onclick="expForm()">+ مصروف</button><button class="btn s" onclick="cliForm()">+ عميل</button><button class="btn s" onclick="demo()">تحميل بيانات تجريبية</button></div>
 <div class="card"><b>آخر الفواتير</b><div class="tw">${recent.length?`<table><tr><th>رقم</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th></tr>${recent.map(i=>`<tr><td>#${i.no}</td><td>${esc(clientName(i.client))}</td><td>${i.date}</td><td>${EGP(invTotals(i).total)}</td><td>${tag(i)}</td></tr>`).join('')}</table>`:'<div class="empty">لا توجد فواتير بعد. ابدأ بإضافة عميل ثم فاتورة.</div>'}</div></div>
 ${low.length?`<div class="card" style="margin-top:12px"><b class="bad">تنبيه مخزون</b><br>${low.map(x=>esc(x.name)+` (${x.qty} ${esc(x.unit)})`).join('، ')}</div>`:''}`}
@@ -172,7 +178,7 @@ return`<h2>التقارير الشهرية</h2><div class="bar"><button class="b
 function csv(){const rows=[['الشهر','المبيعات','الضريبة','المصروفات','الصافي','المحصل'],...monthsData().map(r=>[r.k,r.sales,r.vat,r.exp,r.sales-r.exp,r.paid])];dl('titan-books-report.csv','\ufeff'+rows.map(r=>r.join(',')).join('\n'),'text/csv')}
 /* settings */
 function settings(){const c=S.company;return`<h2>الإعدادات</h2><div class="card"><div class="f"><div><label>اسم الشركة</label><input id="s_n" value="${esc(c.name)}"></div><div><label>نوع النشاط</label><select id="s_t">${['عام','محل / تجزئة','عيادة','ورشة','شركة خدمات','مطعم / كافيه','مقاولات'].map(t=>`<option ${c.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div><label>الرقم الضريبي</label><input id="s_x" value="${esc(c.tax)}"></div><div><label>الموبايل</label><input id="s_p" value="${esc(c.phone)}"></div><div><label>العنوان</label><input id="s_a" value="${esc(c.addr)}"></div><div><label>ضريبة القيمة المضافة الافتراضية %</label><input type="number" id="s_v" value="${c.vat}"></div></div><button class="btn" onclick="setSave()">حفظ الإعدادات</button></div>
-<div class="card" style="margin-top:12px"><b>نسخة احتياطية</b><p style="color:var(--mut)">البيانات على جهازك فقط. صدّر ملف وخزنه في مكان آمن.</p><div class="bar"><button class="btn s" onclick="dl('titan-books-backup-'+today()+'.json',JSON.stringify(S),'application/json')">تصدير نسخة</button><label class="btn s" style="margin:0">استيراد نسخة<input type="file" accept=".json" hidden onchange="imp(this.files[0])"></label><button class="btn d" onclick="if(confirm('مسح كل البيانات نهائياً؟')){localStorage.removeItem(KEY);S=def();render()}">مسح كل البيانات</button></div></div>
+<div class="card" style="margin-top:12px"><b>نسخة احتياطية</b><p style="color:var(--mut)">البيانات على جهازك فقط. صدّر ملف وخزنه في مكان آمن.</p><div class="bar"><button class="btn s" onclick="dl('titan-books-backup-'+today()+'.json',JSON.stringify(S),'application/json');try{localStorage.setItem('titanbooks.lastBackup',Date.now());render()}catch(e){}">تصدير نسخة</button><label class="btn s" style="margin:0">استيراد نسخة<input type="file" accept=".json" hidden onchange="imp(this.files[0])"></label><button class="btn d" onclick="if(confirm('مسح كل البيانات نهائياً؟')){localStorage.removeItem(KEY);S=def();render()}">مسح كل البيانات</button></div></div>
 <div class="card" style="margin-top:12px"><b>الوحدات القادمة</b><p style="color:var(--mut)">قيد التخطيط حسب النشاط: مواعيد العيادات، أوامر شغل الورش، نقاط بيع للمحلات، مرتبات، وربط سحابي بين الأجهزة.</p></div>`}
 function setSave(){S.company={...S.company,name:$('#s_n').value||'شركتي',type:$('#s_t').value,tax:$('#s_x').value,phone:$('#s_p').value,addr:$('#s_a').value,vat:+$('#s_v').value};save();render()}
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{S=Object.assign(def(),JSON.parse(r.result));save();render();alert('تم الاستيراد')}catch(e){alert('ملف غير صالح')}};r.readAsText(f)}
